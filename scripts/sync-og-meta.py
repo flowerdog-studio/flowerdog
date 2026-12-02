@@ -36,6 +36,7 @@ SITE_META_PAGES = {
 # overwrite these from the gallery, even on re-runs.
 MANUAL_OG_IMAGES = {
     "dodo",
+    "dodo-pets",
     "kim-chips",
     "lavatop",
     "rangos",
