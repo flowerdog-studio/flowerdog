@@ -116,6 +116,13 @@
         titleEn: '4 years at Dodo Pizza'
       },
       {
+        href: 'dodo-pets.html',
+        typeTags: 'website',
+        promoClass: 'fds-card__cover--hard',
+        titleRu: 'Пицца съедена, пора гулять',
+        titleEn: 'Pizza’s gone, time for a walk'
+      },
+      {
         href: 'sber500.html',
         typeTags: 'events',
         coverImages:
