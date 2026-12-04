@@ -42,7 +42,10 @@ const geo = await f.evaluate(() => {
   window.__fade(0);
   const lead = document.getElementById('lead').getBoundingClientRect();
   const why = document.getElementById('why-h').getBoundingClientRect();
-  return { cv: [cr.left - wr.left + 409, cr.top, cr.width, cr.height], lead: lead.top + scrollY + lead.height / 2 - innerHeight / 2, why: why.top + scrollY - 130 };
+  const top = q => document.querySelector(q).getBoundingClientRect().top + scrollY;
+  return { cv: [cr.left - wr.left + 409, cr.top, cr.width, cr.height], lead: lead.top + scrollY + lead.height / 2 - innerHeight / 2, why: why.top + scrollY - 130,
+    how: top('#how-h') - 150, pets: top('#pets-h') - 110, map: top('#map-h') - 110, safe: top('#safe-h') - 110, safeEnd: top('.faq') - innerHeight,
+    faq: top('#faq-h') - 110, end: document.documentElement.scrollHeight - innerHeight };
 });
 for (let i = 0; i < 100; i += 1) { if (await f.evaluate(() => [...document.querySelectorAll('.wf')].every(im => im.complete && im.naturalWidth))) break; await new Promise(r => setTimeout(r, 150)); }
 console.error(JSON.stringify(geo));
@@ -72,8 +75,9 @@ await f.evaluate(() => document.querySelector('.hero').classList.add('rg'));
 await run(1.7, () => {});                                                   // the title pops
 const scrollTo = async (sec, to, e = ease.inOut) => { const from = await f.evaluate(() => scrollY); const N = Math.round(sec * 30);
   await run(sec, i => f.evaluate(y => window.scrollTo(0, y), from + (to - from) * e((i + 1) / N))); };
-await scrollTo(2.2, geo.lead);
-await run(1.3, () => {});
-await scrollTo(1.8, geo.why);
-await run(2.0, () => {});
+// down the whole page, stopping where something happens
+for (const [sec, y, hold] of [[2.0, geo.lead, 1.0], [1.7, geo.why, 1.6], [1.2, geo.how, 0.7], [1.2, geo.pets, 1.3], [1.2, geo.map, 0.5],
+  [1.2, geo.safe, 0.3], [2.4, geo.safeEnd, 0.6], [1.2, geo.faq, 0.5], [1.4, geo.end, 1.2]]) {
+  await scrollTo(sec, y); await run(hold, () => {});
+}
 console.log('frames', await s.done());
