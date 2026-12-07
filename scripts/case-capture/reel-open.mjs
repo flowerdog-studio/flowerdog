@@ -2,7 +2,7 @@
 // back and the website appears around it, the title pops, the page scrolls on.
 import { studio, ease, ORIGIN } from './cap.mjs';
 const OUT = process.env.OUT || 'out/reel-open.mp4';
-const IW = 2400, IH = 900;                       // a wide frame: snow to spare left and right for the close-up
+const IW = 2400, IH = 1000;                       // a wide frame: snow to spare left and right for the close-up
 const WIN = { x: 400, w: 1600 };                 // what a 1600×900 browser window shows of it
 const html = `<!doctype html><meta charset="utf-8"><style>
   html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#FBE6D8}
@@ -58,7 +58,7 @@ const cam = (cx, cy, sc, inset, r) => page.evaluate(([cx, cy, sc, inset, r]) => 
 }, [cx, cy, sc, inset, r]);
 
 const C0 = { x: geo.cv[0] + geo.cv[2] / 2, y: geo.cv[1] + geo.cv[3] / 2 - 18, s: 1.3 };
-const C1 = { x: WIN.x + WIN.w / 2, y: IH / 2, s: 1.0 };
+const C1 = { x: WIN.x + WIN.w / 2, y: IH / 2, s: 0.95 };
 const frame = async (t) => {                      // t: 0 close-up → 1 the window
   const e = ease.inOutQuint(t);
   const sc = Math.exp(Math.log(C0.s) + (Math.log(C1.s) - Math.log(C0.s)) * e);
@@ -66,18 +66,38 @@ const frame = async (t) => {                      // t: 0 close-up → 1 the win
   await f.evaluate(v => window.__fade(v), Math.min(1, Math.max(0, (e - 0.45) / 0.45)));
 };
 
-// warm-up: let the page settle off camera
-await frame(0); await walk(); await s.hold(1.5, false);
+// warm-up off camera: scroll the whole page once so every lazy picture loads and the layout is final, then back up
+await frame(0); await walk();
+{ const H = await f.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < H; y += 400) { await f.evaluate(v => window.scrollTo(0, v), y); await s.hold(0.15, false); }
+  await new Promise(r => setTimeout(r, 1500));
+  await f.evaluate(() => window.scrollTo(0, 0)); }
+await s.hold(1.5, false);
 const run = async (sec, each) => { for (let i = 0; i < Math.round(sec * 30); i += 1) { await each(i); await walk(); await s.tick(); } };
 await run(3.0, () => {});                                                   // the close-up
 await run(2.7, i => frame((i + 1) / 81));                                   // pull back
 await f.evaluate(() => document.querySelector('.hero').classList.add('rg'));
 await run(1.7, () => {});                                                   // the title pops
 const scrollTo = async (sec, to, e = ease.inOut) => { const from = await f.evaluate(() => scrollY); const N = Math.round(sec * 30);
-  await run(sec, i => f.evaluate(y => window.scrollTo(0, y), from + (to - from) * e((i + 1) / N))); };
-// down the whole page, stopping where something happens
-for (const [sec, y, hold] of [[2.0, geo.lead, 1.0], [1.7, geo.why, 1.6], [1.2, geo.how, 0.7], [1.2, geo.pets, 1.3], [1.2, geo.map, 0.5],
-  [1.2, geo.safe, 0.3], [2.4, geo.safeEnd, 0.6], [1.2, geo.faq, 0.5], [1.4, geo.end, 1.2]]) {
-  await scrollTo(sec, y); await run(hold, () => {});
+  await run(sec, i => f.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), from + (to - from) * e((i + 1) / N))); };
+// down the whole page, stopping where something happens. Each stop is measured right before scrolling to it
+// (the layout settles after load), with the section heading just under the site's header.
+const stop = key => f.evaluate(k => {
+  const head = document.querySelector('.top').getBoundingClientRect().height;
+  if (k === 'lead') { const r = document.getElementById('lead').getBoundingClientRect(); return r.top + scrollY + r.height / 2 - innerHeight / 2; }
+  if (k === 'end') return document.documentElement.scrollHeight - innerHeight;
+  // try the scroll, see where the heading really lands (sticky blocks move), correct, then put the page back:
+  // all inside one task, so no frame is ever painted at the trial positions
+  const was = scrollY, want = head + 24, el = document.querySelector(k);
+  const ink = () => { const r = document.createRange(); r.selectNodeContents(el); return r.getClientRects()[0].top; };   // the letters, not the box
+  let y = ink() + scrollY - want;
+  const go = v => window.scrollTo({ top: v, behavior: 'instant' });
+  for (let i = 0; i < 4; i += 1) { go(y); y += ink() - want; }
+  go(was);
+  return y;
+}, key);
+for (const [sec, key, hold] of [[2.0, 'lead', 1.0], [1.7, '#why-h', 1.6], [1.2, '#how-h', 0.7], [1.2, '#pets-h', 1.3], [1.2, '#map-h', 0.5],
+  [1.2, '#safe-h', 1.8], [1.6, '#faq-h', 0.6], [1.4, 'end', 1.2]]) {
+  await scrollTo(sec, await stop(key)); await run(hold, () => {});
 }
 console.log('frames', await s.done());
