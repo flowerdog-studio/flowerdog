@@ -42,6 +42,7 @@
     '<a class="fds-footer__nav-link" href="https://t.me/flowerdog_studio" target="_blank" rel="noopener" data-i18n data-ru="Канал студии" data-en="Telegram channel">Канал студии</a>' +
     '</nav>' +
     '<div class="fds-footer__legal">' +
+    '<p class="fds-footer__legal-item fds-caption"><span data-i18n data-ru="Бобров переулок, 2," data-en="2 Bobrov Lane,">Бобров переулок, 2,</span><br> <span data-i18n data-ru="Москва, Россия" data-en="Moscow, Russia">Москва, Россия</span></p>' +
     '<p class="fds-footer__legal-item fds-caption"><span data-i18n data-ru="ИП Туманов Дмитрий Олегович," data-en="Sole proprietor Dmitry Tumanov,">ИП Туманов Дмитрий Олегович,</span><br class="fds-footer__legal-break"> <span data-i18n data-ru="ИНН 272198797725, Россия, Москва." data-en="TIN&nbsp;272198797725, Moscow, Russia.">ИНН 272198797725, Россия, Москва.</span></p>' +
     '<p class="fds-footer__legal-item fds-caption"><span data-i18n data-ru="ИП Новохатский Максим Дмитриевич," data-en="Sole proprietor Maxim Novokhatsky,">ИП Новохатский Максим Дмитриевич,</span><br class="fds-footer__legal-break"> <span data-i18n data-ru="ИИН/БИН: 990618350962, Казахстан, Астана" data-en="IIN/BIN&nbsp;990618350962, Astana, Kazakhstan.">ИИН/БИН: 990618350962, Казахстан, Астана</span></p>' +
     '</div></div>' +

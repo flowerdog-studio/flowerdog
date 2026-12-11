@@ -17,7 +17,6 @@ rsync -a \
   --exclude '.cursor' \
   --exclude 'docs' \
   --exclude 'CLAUDE.md' \
-  --exclude '/dodo-pets.html' \
   "$ROOT/" "$SITE_DIR/"
 
 cp "$ROOT/robots.production.txt" "$SITE_DIR/robots.txt"
