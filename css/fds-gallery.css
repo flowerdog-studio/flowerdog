@@ -56,7 +56,22 @@ fds-gallery, .fds-gallery {
         &:where(.fds-figure--xl) {
             flex: 0 0 100%;
         }
-        &:where(:not(.fds-figure--l):not(.fds-figure--xl)) {
+        /* Parts of one row: --3 next to --2 is 60/40. With a 3:2 and a 1:1
+           picture the two come out the same height. On a phone they stack. */
+        &:where(.fds-figure--3) {
+            flex: 3 1 0;
+            min-width: 0;
+        }
+        &:where(.fds-figure--2) {
+            flex: 2 1 0;
+            min-width: 0;
+        }
+        @media (width <= 768px) {
+            &:where(.fds-figure--3, .fds-figure--2) {
+                flex: 0 0 100%;
+            }
+        }
+        &:where(:not(.fds-figure--l):not(.fds-figure--xl):not(.fds-figure--3):not(.fds-figure--2)) {
             border-radius: var(--fds-radius-s);
         }
     }
