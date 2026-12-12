@@ -49,13 +49,14 @@ def inject_link_prefix(text: str, token: str) -> str:
 # The home page as it will be once the draft goes live: type chips on the
 # cards and the Dodo pets case in place of Lavatop. Kept here, not in
 # js/projects-data.js, so the public site does not carry the secret token.
+# Keys are page slugs: the production build rewrites kim-chips.html to /kim-chips.
 HOME_BADGES = {
-    "kim-chips.html": ("упаковка", "packaging"),
-    "rangos.html": ("айдентика", "identity"),
-    "toolpar.html": ("ребрендинг", "rebranding"),
+    "kim-chips": ("упаковка", "packaging"),
+    "rangos": ("айдентика", "identity"),
+    "toolpar": ("ребрендинг", "rebranding"),
 }
 HOME_SWAP = {
-    "from": "lavatop.html",
+    "from": "lavatop",
     "to": {
         "href": "dodo-pets.html",
         "coverImages": "images/projects-cover/dodo-pets-cover-1.avif|images/projects-cover/dodo-pets-cover-2.avif|images/projects-cover/dodo-pets-cover-3.avif",
@@ -75,8 +76,9 @@ def inject_home_preview(text: str, token: str) -> str:
         f"      var B = {json.dumps({k: list(v) for k, v in HOME_BADGES.items()}, ensure_ascii=False)};\n"
         f"      var S = {json.dumps(swap, ensure_ascii=False)};\n"
         "      (window.SiteProjectsData.index || []).forEach(function (p) {\n"
-        f"        if (p.href === {json.dumps(HOME_SWAP['from'])}) {{ Object.keys(S).forEach(function (k) {{ p[k] = S[k]; }}); }}\n"
-        "        else if (B[p.href]) { p.badgeRu = B[p.href][0]; p.badgeEn = B[p.href][1]; }\n"
+        "        var h = (p.href || '').replace(/^\\//, '').replace(/\\.html$/, '');\n"
+        f"        if (h === {json.dumps(HOME_SWAP['from'])}) {{ Object.keys(S).forEach(function (k) {{ p[k] = S[k]; }}); }}\n"
+        "        else if (B[h]) { p.badgeRu = B[h][0]; p.badgeEn = B[h][1]; }\n"
         "      });\n"
         "    })();</script>\n"
         '    <script src="js/projects-render.js">'
