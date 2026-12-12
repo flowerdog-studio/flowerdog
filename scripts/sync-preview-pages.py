@@ -46,6 +46,47 @@ def inject_link_prefix(text: str, token: str) -> str:
     return text
 
 
+# The home page as it will be once the draft goes live: type chips on the
+# cards and the Dodo pets case in place of Lavatop. Kept here, not in
+# js/projects-data.js, so the public site does not carry the secret token.
+HOME_BADGES = {
+    "kim-chips.html": ("упаковка", "packaging"),
+    "rangos.html": ("айдентика", "identity"),
+    "toolpar.html": ("ребрендинг", "rebranding"),
+}
+HOME_SWAP = {
+    "from": "lavatop.html",
+    "to": {
+        "href": "dodo-pets.html",
+        "coverImages": "images/projects-cover/dodo-pets-cover-1.avif|images/projects-cover/dodo-pets-cover-2.avif|images/projects-cover/dodo-pets-cover-3.avif",
+        "promoClass": "fds-card__cover--round",
+        "titleRu": "Додо Пицца",
+        "titleEn": "Dodo Pizza",
+        "badgeRu": "сайт",
+        "badgeEn": "website",
+    },
+}
+
+
+def inject_home_preview(text: str, token: str) -> str:
+    swap = dict(HOME_SWAP["to"], href=f"preview/{token}/" + HOME_SWAP["to"]["href"])
+    script = (
+        "<script>(function () {\n"
+        f"      var B = {json.dumps({k: list(v) for k, v in HOME_BADGES.items()}, ensure_ascii=False)};\n"
+        f"      var S = {json.dumps(swap, ensure_ascii=False)};\n"
+        "      (window.SiteProjectsData.index || []).forEach(function (p) {\n"
+        f"        if (p.href === {json.dumps(HOME_SWAP['from'])}) {{ Object.keys(S).forEach(function (k) {{ p[k] = S[k]; }}); }}\n"
+        "        else if (B[p.href]) { p.badgeRu = B[p.href][0]; p.badgeEn = B[p.href][1]; }\n"
+        "      });\n"
+        "    })();</script>\n"
+        '    <script src="js/projects-render.js">'
+    )
+    target = '<script src="js/projects-render.js">'
+    if target not in text:
+        raise ValueError("Expected projects-render.js on the home page")
+    return text.replace(target, script, 1)
+
+
 def build_hub_html(pages: list[dict], token: str) -> str:
     items = "\n".join(
         f'        <li><a href="preview/{token}/{pathlib.Path(p["file"]).name}">{p["titleRu"]}</a>'
@@ -92,6 +133,7 @@ def build_hub_html(pages: list[dict], token: str) -> str:
         <h1>Черновики</h1>
         <p>Страницы для просмотра до публикации на сайте.</p>
         <ul class="preview-hub__list">
+        <li><a href="preview/{token}/home.html">Главная с плашками и Додо Пиццей</a> <span lang="en">/ Home with type chips and Dodo Pizza</span></li>
 {items}
         </ul>
         <p class="preview-hub__note">Не делитесь этой ссылкой публично — доступ только по секретному URL.</p>
@@ -134,6 +176,12 @@ def main() -> int:
             continue
         dst = out_dir / src.name
         dst.write_text(inject_head(src.read_text(encoding="utf-8")), encoding="utf-8")
+        print(f"  {dst.relative_to(ROOT)}")
+
+    home = ROOT / "index.html"
+    if home.is_file():
+        dst = out_dir / "home.html"
+        dst.write_text(inject_home_preview(inject_head(home.read_text(encoding="utf-8")), token), encoding="utf-8")
         print(f"  {dst.relative_to(ROOT)}")
 
     hub = out_dir / "index.html"
