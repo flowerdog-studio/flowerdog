@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import pathlib
 import sys
 
@@ -153,11 +154,18 @@ def main() -> int:
     token = config["token"]
     pages: list[dict] = config["pages"]
 
-    if not token or not pages:
-        print("preview/pages.json: token and pages are required", file=sys.stderr)
+    if not token:
+        print("preview/pages.json: token is required", file=sys.stderr)
         return 1
 
     out_dir = ROOT / "preview" / token
+    if not pages:
+        # No drafts: the secret link goes away entirely.
+        if out_dir.is_dir():
+            shutil.rmtree(out_dir)
+            print(f"  removed {out_dir.relative_to(ROOT)}")
+        print("No draft pages in preview/pages.json.")
+        return 0
     out_dir.mkdir(parents=True, exist_ok=True)
 
     for page in pages:
