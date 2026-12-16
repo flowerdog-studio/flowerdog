@@ -85,7 +85,9 @@
           'images/projects-cover/kim-chips-cover.avif|images/projects-cover/kim-chips-cover-2.avif|images/projects-cover/kim-chips-cover-3.avif|images/projects-cover/kim-chips-cover-4.avif',
         promoClass: 'fds-card__cover--hard',
         titleRu: 'Ким чипсы',
-        titleEn: 'Kim Chips'
+        titleEn: 'Kim Chips',
+        badgeRu: 'упаковка',
+        badgeEn: 'packaging'
       },
       {
         href: 'rangos.html',
@@ -94,7 +96,9 @@
           'images/projects-cover/rangos-cover-1.avif|images/projects-cover/rangos-cover-2.avif|images/projects-cover/rangos-cover-3.avif|images/projects-cover/rangos-cover-4.avif',
         promoClass: 'fds-card__cover--round',
         titleRu: 'Rangos',
-        titleEn: 'Rangos'
+        titleEn: 'Rangos',
+        badgeRu: 'айдентика',
+        badgeEn: 'identity'
       },
       {
         href: 'lavatop.html',
@@ -103,7 +107,9 @@
           'images/projects-cover/lavatop-cover-1.avif|images/projects-cover/lavatop-cover-2.avif|images/projects-cover/lavatop-cover-3.avif',
         promoClass: 'fds-card__cover--hard',
         titleRu: 'Lavatop',
-        titleEn: 'Lavatop'
+        titleEn: 'Lavatop',
+        badgeRu: 'айдентика',
+        badgeEn: 'identity'
       },
       {
         href: 'sporos.html',
@@ -112,7 +118,9 @@
           'images/projects-cover/sporos-cover-1.avif|images/projects-cover/sporos-cover-2.avif|images/projects-cover/sporos-cover-3.avif',
         promoClass: 'fds-card__cover--round',
         titleRu: 'Sporos',
-        titleEn: 'Sporos'
+        titleEn: 'Sporos',
+        badgeRu: 'айдентика',
+        badgeEn: 'identity'
       },
       {
         itemClass: 'fds-grid__item--l',
@@ -130,7 +138,9 @@
           'images/projects-cover/dodo-pets-cover-1.avif|images/projects-cover/dodo-pets-cover-2.avif|images/projects-cover/dodo-pets-cover-3.avif',
         promoClass: 'fds-card__cover--round',
         titleRu: 'Додо Пицца',
-        titleEn: 'Dodo Pizza'
+        titleEn: 'Dodo Pizza',
+        badgeRu: 'сайт',
+        badgeEn: 'website'
       },
       {
         href: 'sber500.html',
@@ -139,7 +149,9 @@
           'images/projects-cover/sber500-cover-1.avif|images/projects-cover/sber500-cover-2.avif|images/projects-cover/sber500-cover-3.avif|images/projects-cover/sber500-cover-4.avif',
         promoClass: 'fds-card__cover--soft',
         titleRu: 'Sber500',
-        titleEn: 'Sber500'
+        titleEn: 'Sber500',
+        badgeRu: 'ивент',
+        badgeEn: 'event'
       },
       {
         href: 'toolpar.html',
@@ -148,7 +160,9 @@
           'images/projects-cover/toolpar-cover.avif|images/projects-cover/toolpar-cover-2.avif|images/projects-cover/toolpar-cover-3.avif|images/projects-cover/toolpar-cover-4.avif',
         promoClass: 'fds-card__cover--hard',
         titleRu: 'Toolpar',
-        titleEn: 'Toolpar'
+        titleEn: 'Toolpar',
+        badgeRu: 'ребрендинг',
+        badgeEn: 'rebranding'
       }
     ]
   };
