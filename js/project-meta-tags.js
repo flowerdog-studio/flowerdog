@@ -39,6 +39,7 @@
     'Иллюстрация': 'Illustration',
     'Презентация': 'Presentation',
     'Наружка': 'OOH',
+    'Упаковка': 'Packaging',
     'InApp': 'InApp'
   };
 
@@ -204,6 +205,15 @@
     '2': { date: '04.2025', country: 'Узбекистан', tags: ['DOOH'], title: 'Анимация баннера в торговый центр Seoul Mun' },
     '1': { date: '03.2025', country: 'Казахстан', tags: ['Digital', 'OLV', 'Кей-вижуал', 'Озвучка'], title: 'Промо первого заказа из I’m' }
   };
+
+  // A draft page can add projects or update fields of existing ones
+  // (js/yandex-projects-next.js); the public page does not load it.
+  var EXTRA = window.YandexProjectDataExtra || {};
+  Object.keys(EXTRA).forEach(function (k) {
+    var base = PROJECT_DATA_BY_NUMBER[k] || {};
+    Object.keys(EXTRA[k]).forEach(function (f) { base[f] = EXTRA[k][f]; });
+    PROJECT_DATA_BY_NUMBER[k] = base;
+  });
 
   function buildMetaParagraph(tokens) {
     var p = document.createElement('p');

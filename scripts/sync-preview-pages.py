@@ -47,39 +47,27 @@ def inject_link_prefix(text: str, token: str) -> str:
     return text
 
 
-# The home page as it will be once the draft goes live: type chips on the
-# cards and the Dodo pets case in place of Lavatop. Kept here, not in
-# js/projects-data.js, so the public site does not carry the secret token.
-# Keys are page slugs: the production build rewrites kim-chips.html to /kim-chips.
-HOME_BADGES = {
-    "kim-chips": ("упаковка", "packaging"),
-    "rangos": ("айдентика", "identity"),
-    "toolpar": ("ребрендинг", "rebranding"),
-}
-HOME_SWAP = {
-    "from": "lavatop",
-    "to": {
-        "href": "dodo-pets.html",
-        "coverImages": "images/projects-cover/dodo-pets-cover-1.avif|images/projects-cover/dodo-pets-cover-2.avif|images/projects-cover/dodo-pets-cover-3.avif",
-        "promoClass": "fds-card__cover--round",
-        "titleRu": "Додо Пицца",
-        "titleEn": "Dodo Pizza",
-        "badgeRu": "сайт",
-        "badgeEn": "website",
+# The home page as it will be once the drafts go live. Cards are matched by
+# page slug (the production build rewrites yandex.html to /yandex); a card's
+# href may point into the token folder. Kept here, not in js/projects-data.js,
+# so the public site does not carry the secret token.
+HOME_PATCH = {
+    "yandex": {
+        "href": "{token}/yandex-next.html",
+        "titleRu": "210 проектов для Яндекса",
+        "titleEn": "210 projects for Yandex",
     },
 }
 
 
 def inject_home_preview(text: str, token: str) -> str:
-    swap = dict(HOME_SWAP["to"], href=f"preview/{token}/" + HOME_SWAP["to"]["href"])
+    patch = json.loads(json.dumps(HOME_PATCH).replace("{token}", f"preview/{token}"))
     script = (
         "<script>(function () {\n"
-        f"      var B = {json.dumps({k: list(v) for k, v in HOME_BADGES.items()}, ensure_ascii=False)};\n"
-        f"      var S = {json.dumps(swap, ensure_ascii=False)};\n"
+        f"      var P = {json.dumps(patch, ensure_ascii=False)};\n"
         "      (window.SiteProjectsData.index || []).forEach(function (p) {\n"
         "        var h = (p.href || '').replace(/^\\//, '').replace(/\\.html$/, '');\n"
-        f"        if (h === {json.dumps(HOME_SWAP['from'])}) {{ Object.keys(S).forEach(function (k) {{ p[k] = S[k]; }}); }}\n"
-        "        else if (B[h]) { p.badgeRu = B[h][0]; p.badgeEn = B[h][1]; }\n"
+        "        if (P[h]) Object.keys(P[h]).forEach(function (k) { p[k] = P[h][k]; });\n"
         "      });\n"
         "    })();</script>\n"
         '    <script src="js/projects-render.js">'
@@ -136,7 +124,7 @@ def build_hub_html(pages: list[dict], token: str) -> str:
         <h1>Черновики</h1>
         <p>Страницы для просмотра до публикации на сайте.</p>
         <ul class="preview-hub__list">
-        <li><a href="preview/{token}/home.html">Главная с плашками и Додо Пиццей</a> <span lang="en">/ Home with type chips and Dodo Pizza</span></li>
+        <li><a href="preview/{token}/home.html">Главная с 210 проектами для Яндекса</a> <span lang="en">/ Home with 210 Yandex projects</span></li>
 {items}
         </ul>
         <p class="preview-hub__note">Не делитесь этой ссылкой публично — доступ только по секретному URL.</p>
