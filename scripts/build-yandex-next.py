@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
 """Build yandex-next.html, the draft of the Yandex page behind the secret link:
 yandex.html plus the projects from js/yandex-projects-next.js, with galleries
-listed in scripts/yandex-next.json (files in images/projects/yandex/)."""
+listed in scripts/yandex-next.json (files in images/projects/yandex/).
+
+A project's key (1, 2, 3...) names its files and texts and never changes. The
+number on the page is in "numbers" when it differs: one project can take
+several, like №123–132."""
 import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 cfg = json.loads((ROOT / "scripts" / "yandex-next.json").read_text(encoding="utf-8"))
 src = (ROOT / "yandex.html").read_text(encoding="utf-8")
-TOTAL = max(int(n) for n in cfg["dates"])
+LAST = max(int(n) for n in cfg["dates"])
+
+def number(n):
+    return cfg["numbers"].get(str(n), str(n))
+
+# The count in the heading is the last number, ranges included.
+TOTAL = int(number(LAST).split("–")[-1])
 
 def video_attrs(n, item):
     # The still and the size keep the place until the video loads. No autoplay:
@@ -42,8 +52,8 @@ def gallery(n):
 # New projects go above the newest one on the public page.
 blocks = "".join(
     f'        <p class="fds-meta__date">{cfg["dates"][str(n)]}</p>\n'
-    f'        <p><code data-fds-number>№{n}</code></p>\n{gallery(n)}\n'
-    for n in range(TOTAL, 117, -1))
+    f'        <p><code data-fds-number="{n}">№{number(n)}</code></p>\n{gallery(n)}\n'
+    for n in range(LAST, 117, -1))
 anchor = '        <p class="fds-meta__date">23.04.2026</p>\n        <p><code data-fds-number>№117</code></p>\n'
 assert src.count(anchor) == 1
 html = src.replace(anchor, blocks + anchor)
@@ -65,4 +75,4 @@ assert html.count(s) == 1
 html = html.replace(s, '<script src="js/yandex-projects-next.js"></script>\n    ' + s)
 
 (ROOT / "yandex-next.html").write_text(html, encoding="utf-8")
-print(f"yandex-next.html: {TOTAL} projects, {len(cfg['galleries'])} galleries")
+print(f"yandex-next.html: {LAST} entries, numbers up to {TOTAL}, {len(cfg['galleries'])} galleries")

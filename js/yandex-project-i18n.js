@@ -7,7 +7,7 @@
     '108': { titleEn: 'Partner promo for food delivery on LinkedIn' },
     '107': { titleEn: 'Animated pitch-side boards for a football stadium' },
     '106': { titleEn: 'Modular template for OLV spots' },
-    '105': { titleEn: 'Speaker decks for the Brand Love conference' },
+    '105': { titleEn: 'Speaker decks for the Big Table conference' },
     '104': { titleEn: 'Branding for a football stadium and a marathon' },
     '103': { titleEn: 'Safety tips in the Taxi app' },
     '102': { titleEn: 'New-user performance creatives with KFC and a generic offer' },

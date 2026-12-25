@@ -99,7 +99,7 @@
     '108': { date: '04.2026', country: 'Казахстан', tags: ['Digital', 'OLV', 'Генерация', 'Кей-вижуал'], title: 'Партнерское промо доставки еды в Linkedin' },
     '107': { date: '04.2026', country: 'Казахстан', tags: ['DOOH'], title: 'Анимация бортов на футбольный стадион' },
     '106': { date: '03.2026', country: 'Армения, Беларусь, Грузия, Казахстан, Кыргызстан, Узбекистан', tags: ['OLV'], title: 'Шаблон-конструктор для OLV' },
-    '105': { date: '04.2026', country: 'Узбекистан', tags: ['Презентация'], title: 'Презентации спикеров для конференцию Brand Love' },
+    '105': { date: '04.2026', country: 'Узбекистан', tags: ['Презентация'], title: 'Презентации спикеров для конференции Big Table' },
     '104': { date: '03.2026', country: 'Кыргызстан', tags: ['Генерация', 'Ивент', 'Кей-вижуал'], title: 'Брендирование для футбольного стадиона и марафона' },
     '103': { date: '03.2026', country: 'Казахстан', tags: ['InApp', 'Генерация', 'Кей-вижуал'], title: 'Советы по безопасности в Такси' },
     '102': { date: '03.2026', country: 'Армения', tags: [], title: 'Новичковый перф с KFC и дженерик офером' },
@@ -412,6 +412,8 @@
     // dateEl is p.fds-meta__date with only date (e.g. "20.01.2025")
     // and number+title are in the next <p> as:
     // <code data-fds-number>№xx</code> ...text...
+    // When the number shown is not the key of the project data (a range, for
+    // example), the key is in the attribute: data-fds-number="122">№123–132.
     var raw = (dateEl && dateEl.textContent ? dateEl.textContent : '').trim();
     if (!raw) return false;
     if (raw.indexOf(',') !== -1) return false;
@@ -439,7 +441,7 @@
     // Remove number from source text (it becomes part of fds-meta__item).
     codeEl.remove();
     var sourceText = (nextP.textContent || '').replace(/\s+/g, ' ').trim();
-    var numberOnly = numberText.replace(/[^\d]/g, '');
+    var numberOnly = codeEl.getAttribute('data-fds-number') || numberText.replace(/[^\d]/g, '');
     var csvData = PROJECT_DATA_BY_NUMBER[numberOnly];
     var parsed = splitTitleAndDescription(sourceText);
 

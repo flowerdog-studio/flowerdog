@@ -54,8 +54,8 @@ def inject_link_prefix(text: str, token: str) -> str:
 HOME_PATCH = {
     "yandex": {
         "href": "{token}/yandex-next.html",
-        "titleRu": "210 проектов для Яндекса",
-        "titleEn": "210 projects for Yandex",
+        "titleRu": "245 проектов для Яндекса",
+        "titleEn": "245 projects for Yandex",
     },
 }
 
@@ -124,7 +124,7 @@ def build_hub_html(pages: list[dict], token: str) -> str:
         <h1>Черновики</h1>
         <p>Страницы для просмотра до публикации на сайте.</p>
         <ul class="preview-hub__list">
-        <li><a href="preview/{token}/home.html">Главная с 210 проектами для Яндекса</a> <span lang="en">/ Home with 210 Yandex projects</span></li>
+        <li><a href="preview/{token}/home.html">Главная с 245 проектами для Яндекса</a> <span lang="en">/ Home with 245 Yandex projects</span></li>
 {items}
         </ul>
         <p class="preview-hub__note">Не делитесь этой ссылкой публично — доступ только по секретному URL.</p>
