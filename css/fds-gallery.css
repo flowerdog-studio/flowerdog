@@ -1,7 +1,13 @@
-/* A picture: rounded M and cropped to it, inside a gallery or on its own. */
+/* A picture: rounded and cropped to it, inside a gallery or on its own. The
+   smaller the picture, the smaller the corner, so it never eats a logo:
+   full width M, half S, a third XS; on a phone each is one or two steps less. */
 .fds-figure {
     overflow: hidden;
     border-radius: var(--fds-radius-m);
+
+    @media (width <= 768px) {
+        border-radius: var(--fds-radius-s);
+    }
 }
 
 fds-gallery, .fds-gallery {
@@ -20,8 +26,11 @@ fds-gallery, .fds-gallery {
 
     .fds-figure {
         flex: 0 0 calc((100% - var(--gap) * (var(--columns) - 1)) / var(--columns));
-        overflow: hidden;
-        border-radius: var(--fds-radius-m);
+        border-radius: var(--fds-radius-xs);
+
+        @media (width <= 768px) {
+            border-radius: var(--fds-radius-2xs);
+        }
 
         a {
             display: block;
@@ -40,8 +49,10 @@ fds-gallery, .fds-gallery {
             width: 100%;
             height: auto;
             max-width: 100%;
-            aspect-ratio: auto;
             display: block;
+        }
+        video:not([width]) {
+            aspect-ratio: auto;
         }
         iframe {
             width: 100%;
@@ -55,6 +66,12 @@ fds-gallery, .fds-gallery {
         }
         &:where(.fds-figure--xl) {
             flex: 0 0 100%;
+        }
+        &:where(.fds-figure--l, .fds-figure--3, .fds-figure--2) {
+            border-radius: var(--fds-radius-s);
+        }
+        &:where(.fds-figure--xl) {
+            border-radius: var(--fds-radius-m);
         }
         /* Parts of one row: --3 next to --2 is 60/40. With a 3:2 and a 1:1
            picture the two come out the same height. On a phone they stack. */
@@ -70,9 +87,12 @@ fds-gallery, .fds-gallery {
             &:where(.fds-figure--3, .fds-figure--2) {
                 flex: 0 0 100%;
             }
-        }
-        &:where(:not(.fds-figure--l):not(.fds-figure--xl):not(.fds-figure--3):not(.fds-figure--2)) {
-            border-radius: var(--fds-radius-s);
+            &:where(.fds-figure--l) {
+                border-radius: var(--fds-radius-xs);
+            }
+            &:where(.fds-figure--xl, .fds-figure--3, .fds-figure--2) {
+                border-radius: var(--fds-radius-s);
+            }
         }
     }
 }
@@ -95,6 +115,20 @@ fds-gallery, .fds-gallery {
 
     @media (width <= 768px) {
         display: inline-flex;
+    }
+}
+
+/* On a small video the button is smaller and sits right in the corner. */
+@media (width <= 768px) {
+    .fds-gallery .fds-figure:not(.fds-figure--xl) .fds-sound {
+        top: 0.4em;
+        right: 0.4em;
+        padding: 0.15em;
+    }
+
+    .fds-gallery .fds-figure:not(.fds-figure--xl) .fds-sound__icon {
+        width: 1em;
+        height: 1em;
     }
 }
 
@@ -131,17 +165,6 @@ video.has-sound-toggle {
     background-color: var(--fds-bg);
     mask-image: url('/images/icon/speaker-mute.svg');
     -webkit-mask-image: url('/images/icon/speaker-mute.svg');
-}
-
-/* Tight corners: every figure on mobile, --tight figures always. */
-.fds-gallery .fds-figure--tight {
-  border-radius: var(--fds-radius-s);
-}
-
-@media (width <= 768px) {
-  .fds-gallery.fds-gallery--tight .fds-figure {
-    border-radius: var(--fds-radius-s);
-  }
 }
 
 .fds-figure--outline {

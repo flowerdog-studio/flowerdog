@@ -9,6 +9,16 @@ cfg = json.loads((ROOT / "scripts" / "yandex-next.json").read_text(encoding="utf
 src = (ROOT / "yandex.html").read_text(encoding="utf-8")
 TOTAL = max(int(n) for n in cfg["dates"])
 
+def video_attrs(n, item):
+    # The still and the size keep the place until the video loads. No autoplay:
+    # js/video-viewport-autoplay.js starts a video when it is on screen.
+    name = f"{n}-{item.removesuffix('.mp4')}"
+    v = cfg["videos"][name]
+    w, h = v["size"]
+    return (f'muted loop playsinline preload="none" width="{w}" height="{h}" '
+            f'data-poster="images/projects/yandex/yandex-{name}-poster.avif"'
+            + (' data-sound-toggle="off"' if v.get("silent") else ""))
+
 def media(n, item):
     # "1-big", "2-half.mp4", "3-third"; a trailing " outline" frames a white picture.
     item, _, extra = item.partition(" ")
@@ -17,7 +27,7 @@ def media(n, item):
     cls = " ".join(c for c in ("fds-figure", size, "fds-figure--outline" if extra == "outline" else "") if c)
     if item.endswith(".mp4"):
         return (f'            <figure class="{cls}">\n              <a href="/{path}" data-pswp-type="video">\n'
-                f'                <video autoplay muted loop playsinline preload="none">\n'
+                f'                <video {video_attrs(n, item)}>\n'
                 f'                  <source src="{path}" type="video/mp4">\n                </video>\n              </a>\n            </figure>')
     path += ".avif"
     return (f'            <figure class="{cls}">\n              <a href="/{path}">\n'

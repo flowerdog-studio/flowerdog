@@ -338,39 +338,35 @@
     return false;
   }
 
+  function buildSpacer(sizeClass) {
+    var spacer = document.createElement('div');
+    spacer.className = ('fds-space ' + sizeClass).trim();
+    return spacer;
+  }
+
   function normalizeProjectSpacingAndType() {
     var wraps = Array.prototype.slice.call(document.querySelectorAll('.fds-meta'));
     if (!wraps.length) return;
 
+    // Between two projects the gap grows with the neighbours: S between two
+    // short ones, M between a short one and one with pictures, L between two
+    // with pictures. Next to pictures the text above gives up its own margin,
+    // so a gap looks the same over and under a project; between two short ones
+    // it stays and makes S a little wider.
+    var withContent = wraps.map(detectProjectContent);
     wraps.forEach(function (wrapEl, idx) {
-      var hasContent = detectProjectContent(wrapEl);
-      if (!hasContent) return;
-
-      // Insert one base spacer before content projects (except the very first).
-      if (idx > 0) {
-        var beforeSpacer = document.createElement('div');
-        beforeSpacer.className = 'fds-space fds-space--s';
-        wrapEl.parentNode.insertBefore(beforeSpacer, wrapEl);
-      }
-
-      // Insert one base spacer after content projects.
-      var scan = wrapEl.nextElementSibling;
-      var nextWrap = null;
-      while (scan) {
-        if (scan.classList && scan.classList.contains('fds-meta')) {
-          nextWrap = scan;
-          break;
-        }
-        scan = scan.nextElementSibling;
-      }
-      var afterSpacer = document.createElement('div');
-      afterSpacer.className = 'fds-space fds-space--s';
-      if (nextWrap) {
-        wrapEl.parentNode.insertBefore(afterSpacer, nextWrap);
-      } else {
-        wrapEl.parentNode.appendChild(afterSpacer);
-      }
+      if (!withContent[idx]) wrapEl.classList.add('fds-meta--s');
+      if (idx === 0) return;
+      var big = Number(withContent[idx - 1]) + Number(withContent[idx]);
+      var size = ['fds-space--s', '', 'fds-space--l'][big];
+      var last = wrapEl.previousElementSibling;
+      if (big && last && /^(P|H2)$/.test(last.tagName)) last.classList.add('fds-flush');
+      wrapEl.parentNode.insertBefore(buildSpacer(size), wrapEl);
     });
+
+    if (withContent[wraps.length - 1]) {
+      wraps[wraps.length - 1].parentNode.appendChild(buildSpacer('fds-space--s'));
+    }
   }
 
   function transformCombinedFormat(dateEl) {

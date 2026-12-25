@@ -5,7 +5,12 @@
 
 .fds-meta {
   line-height: 1.2;
-  margin-bottom: calc(var(--fds-density) * 0.35em);
+  margin-bottom: var(--fds-space-2xs);
+}
+
+/* A short project, text only: the title sits right under the line. */
+.fds-meta--s {
+  margin-bottom: 0;
 }
 
 .fds-meta .fds-meta__item {
@@ -39,7 +44,7 @@ p.fds-toc {
 
   .fds-meta {
     line-height: 1;
-    margin-bottom: calc(var(--fds-density) * 0.15em);
+    margin-bottom: 0;
   }
 
   .fds-meta .fds-meta__item {

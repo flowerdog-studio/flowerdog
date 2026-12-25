@@ -191,7 +191,12 @@ hr {
 
 iframe,
 video{
-  aspect-ratio: 16 / 9;
   width: 100%;
   height: auto;
+}
+
+/* A video with width and height in the markup keeps its own proportions. */
+iframe,
+video:not([width]) {
+  aspect-ratio: 16 / 9;
 }

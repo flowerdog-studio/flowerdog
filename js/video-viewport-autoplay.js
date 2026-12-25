@@ -91,54 +91,42 @@
 
   videos.forEach(function (video) {
     // Keep behavior consistent for all project videos.
+    // No autoplay here: with it the browser downloads every video on the page
+    // at once, preload="none" or not. playVideo() starts the ones on screen.
     video.muted = true;
-    video.autoplay = true;
     video.loop = true;
     video.playsInline = true;
     video.setAttribute('muted', '');
-    video.setAttribute('autoplay', '');
     video.setAttribute('loop', '');
     video.setAttribute('playsinline', '');
     upsertSoundToggle(video);
   });
 
   function ensureVideoLoading(video) {
-    if (!video || video.readyState > 0) return;
+    // Once only: a second load() would cancel a play() already waiting for data.
+    if (!video || video.readyState > 0 || video.preload === 'auto') return;
     video.preload = 'auto';
     video.load();
   }
 
+  // The still shown until the video plays. Set by hand near the screen: the
+  // poster attribute would load all of them with the page.
+  function showPoster(video) {
+    var poster = video.getAttribute('data-poster');
+    if (!poster) return;
+    video.poster = poster;
+    video.removeAttribute('data-poster');
+  }
+
   function playVideo(video) {
+    showPoster(video);
     ensureVideoLoading(video);
-
-    if (video.readyState < 2) {
-      if (video.__awaitingPlay) return;
-      video.__awaitingPlay = true;
-      video.addEventListener(
-        'canplay',
-        function () {
-          video.__awaitingPlay = false;
-          playVideo(video);
-        },
-        { once: true }
-      );
-      return;
-    }
-
+    // play() waits for the data itself (iOS loads nothing before it). It is
+    // refused when the video leaves the screen first or in Low Power Mode;
+    // the still stays then.
     var promise = video.play();
     if (promise && typeof promise.catch === 'function') {
-      promise.catch(function () {
-        if (video.__awaitingPlay) return;
-        video.__awaitingPlay = true;
-        video.addEventListener(
-          'canplay',
-          function () {
-            video.__awaitingPlay = false;
-            playVideo(video);
-          },
-          { once: true }
-        );
-      });
+      promise.catch(function () {});
     }
   }
 
@@ -147,11 +135,26 @@
   }
 
   if (!('IntersectionObserver' in window)) {
+    videos.forEach(showPoster);
     videos.forEach(playVideo);
     return;
   }
 
   videos.forEach(pauseVideo);
+
+  // Stills load two screens ahead, videos only next to the screen.
+  var posterObserver = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        showPoster(entry.target);
+        posterObserver.unobserve(entry.target);
+      });
+    },
+    {
+      rootMargin: '200% 0px'
+    }
+  );
 
   var preloadObserver = new IntersectionObserver(
     function (entries) {
@@ -183,6 +186,7 @@
   );
 
   videos.forEach(function (video) {
+    posterObserver.observe(video);
     preloadObserver.observe(video);
     observer.observe(video);
   });

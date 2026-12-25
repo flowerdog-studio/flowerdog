@@ -31,6 +31,8 @@
 
   /* Radius scale, in clothing sizes; M is the project card. Mobile changes
      live on the components that need them. */
+  --fds-radius-2xs: 0.4em;
+  --fds-radius-xs: 0.6em;
   --fds-radius-s: 1em;
   --fds-radius-m: 1.4em;
   --fds-radius-l: 2em;
