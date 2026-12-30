@@ -56,6 +56,9 @@ HOME_PATCH = {
         "href": "{token}/yandex-next.html",
         "titleRu": "245 проектов для Яндекса",
         "titleEn": "245 projects for Yandex",
+        "coverImages": "|".join(
+            f"images/projects-cover/yandex-next-cover-{i}.avif" for i in range(1, 7)
+        ),
     },
 }
 
